@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LOCOBOT | 2045 Architect Engine</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        body {
+            background: #000000;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+        
+        /* Glassmorphism Utilities */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+        
+        .glass-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 100%);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .glass-card:hover {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+        }
+        
+        /* Metallic 3D Logo Effect */
+        .metallic-text {
+            background: linear-gradient(135deg, #ffffff 0%, #a0a0a0 50%, #ffffff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 80px rgba(255, 255, 255, 0.3);
+            position: relative;
+        }
+        
+        .metallic-text::after {
+            content: attr(data-text);
+            position: absolute;
+            left: 0;
+            top: 0;
+            z-index: -1;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: blur(20px);
+        }
+        
+        /* Grid Background */
+        .grid-bg {
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            mask-image: radial-gradient(ellipse at center, black 40%, transparent 70%);
+        }
+        
+        /* Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 0.8; }
+        }
+        
+        @keyframes slide-up {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .animate-float { animation: float 6s ease-in-out infinite; }
+        .animate-slide-up { animation: slide-up 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #000;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+        }
+        
+        /* Tab Transitions */
+        .tab-content {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+        .tab-content.active {
+            display: block;
+            opacity: 1;
+        }
+        
+        /* Code Block Styling */
+        .code-block {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+        
+        .syntax-keyword { color: #ff79c6; }
+        .syntax-string { color: #f1fa8c; }
+        .syntax-comment { color: #6272a4; }
+        .syntax-function { color: #50fa7b; }
+        
+        /* Bento Grid */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+        }
+        
+        @media (max-width: 1024px) {
+            .bento-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 640px) {
+            .bento-grid { grid-template-columns: 1fr; }
+        }
+        
+        .bento-item {
+            border-radius: 24px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .bento-large { grid-column: span 2; grid-row: span 2; }
+        .bento-wide { grid-column: span 2; }
+        
+        /* Neural Network Canvas */
+        #neural-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0.3;
+        }
+        
+        /* Deploy Button Pulse */
+        .deploy-btn {
+            position: relative;
+            overflow: hidden;
+        }
+        .deploy-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        .deploy-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+    </style>
+</head>
+<body class="min-h-screen relative">
+
+    <!-- Neural Network Background -->
+    <canvas id="neural-canvas"></canvas>
+    <div class="grid-bg fixed inset-0 pointer-events-none"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass-panel border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-white/20 to-white/5 flex items-center justify-center border border-white/20">
+                    <i data-lucide="cpu" class="w-6 h-6 text-white"></i>
+                </div>
+                <span class="text-2xl font-bold tracking-tighter metallic-text" data-text="LOCOBOT">LOCOBOT</span>
+                <span class="px-2 py-0.5 rounded-full bg-white/10 text-xs font-medium text-white/60 border border-white/10 ml-2">v2.0.45</span>
+            </div>
+            
+            <div class="hidden md:flex items-center gap-8">
+                <button onclick="switchTab('web')" class="nav-tab text-sm font-medium text-white/60 hover:text-white transition-colors relative group" data-tab="web">
+                    Web Architect
+                    <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-white transition-all group-hover:w-full"></span>
+                </button>
+                <button onclick="switchTab('games')" class="nav-tab text-sm font-medium text-white/60 hover:text-white transition-colors relative group" data-tab="games">
+                    Game Engine
+                    <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-white transition-all group-hover:w-full"></span>
+                </button>
+                <button onclick="switchTab('apps')" class="nav-tab text-sm font-medium text-white/60 hover:text-white transition-colors relative group" data-tab="apps">
+                    App Forge
+                    <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-white transition-all group-hover:w-full"></span>
+                </button>
+                <button onclick="switchTab('automation')" class="nav-tab text-sm font-medium text-white/60 hover:text-white transition-colors relative group" data-tab="automation">
+                    Neural Auto
+                    <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-white transition-all group-hover:w-full"></span>
+                </button>
+                <button onclick="switchTab('learn')" class="nav-tab text-sm font-medium text-white/60 hover:text-white transition-colors relative group" data-tab="learn">
+                    Omni-Mentor
+                    <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-white transition-all group-hover:w-full"></span>
+                </button>
+            </div>
+
+            <button onclick="toggleDeploy()" class="deploy-btn px-6 py-2.5 rounded-full bg-white text-black font-semibold text-sm hover:scale-105 transition-transform flex items-center gap-2">
+                <i data-lucide="rocket" class="w-4 h-4"></i>
+                Direct Deploy
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative pt-32 pb-20 px-6 overflow-hidden">
+        <div class="max-w-7xl mx-auto text-center relative z-10">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-panel mb-8 animate-slide-up" style="animation-delay: 0.1s">
+                <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+                <span class="text-sm text-white/80">System Online • Neural Link Established</span>
+            </div>
+            
+            <h1 class="text-6xl md:text-8xl font-black tracking-tighter mb-6 animate-slide-up metallic-text" data-text="ARCHITECT THE FUTURE" style="animation-delay: 0.2s">
+                ARCHITECT<br>THE FUTURE
+            </h1>
+            
+            <p class="text-xl text-white/60 max-w-2xl mx-auto mb-12 animate-slide-up" style="animation-delay: 0.3s">
+                LOCOBOT is your autonomous creation engine from 2045. Build production-grade applications, 
+                AAA games, and neural automations with a single command.
+            </p>
+
+            <div class="flex flex-wrap justify-center gap-4 animate-slide-up" style="animation-delay: 0.4s">
+                <button onclick="scrollToCommand()" class="px-8 py-4 rounded-full bg-white text-black font-bold text-lg hover:scale-105 transition-transform flex items-center gap-3">
+                    <i data-lucide="terminal" class="w-5 h-5"></i>
+                    Enter Command Center
+                </button>
+                <button onclick="showDemo()" class="px-8 py-4 rounded-full glass-panel font-semibold text-lg hover:bg-white/10 transition-colors flex items-center gap-3">
+                    <i data-lucide="play" class="w-5 h-5"></i>
+                    Watch Demo
+                </button>
+            </div>
+        </div>
+
+        <!-- 3D Metallic Logo Visualization -->
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] opacity-20 pointer-events-none animate-float">
+            <div class="w-full h-full rounded-full bg-gradient-to-br from-white/20 via-transparent to-white/5 blur-3xl"></div>
+        </div>
+    </section>
+
+    <!-- Command Center Dashboard -->
+    <section id="command-center" class="px-6 pb-20">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex items-center justify-between mb-8">
+                <div>
+                    <h2 class="text-3xl font-bold mb-2">Command Center</h2>
+                    <p class="text-white/50">Select your creation module</p>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="setAIPreference('kimi')" id="btn-kimi" class="px-4 py-2 rounded-lg glass-panel text-sm font-medium transition-all border-white/20 bg-white/10">
+                        Kimi AI
+                    </button>
+                    <button onclick="setAIPreference('claude')" id="btn-claude" class="px-4 py-2 rounded-lg glass-panel text-sm font-medium transition-all border-transparent hover:border-white/20">
+                        Claude AI
+                    </button>
+                </div>
+            </div>
+
+            <!-- Module Tabs -->
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
+                <button onclick="switchTab('web')" class="tab-btn active p-6 rounded-2xl glass-card text-left group" data-tab="web">
+                    <div class="w-12 h-12 rounded-xl bg-blue-500/20 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <i data-lucide="globe" class="w-6 h-6 text-blue-400"></i>
+                    </div>
+                    <h3 class="font-bold mb-1">Web Architect</h3>
+                    <p class="text-xs text-white/50">Full-stack apps</p>
+                </button>
+
+                <button onclick="switchTab('games')" class="tab-btn p-6 rounded-2xl glass-card text-left group" data-tab="games">
+                    <div class="w-12 h-12 rounded-xl bg-purple-500/20 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <i data-lucide="gamepad-2" class="w-6 h-6 text-purple-400"></i>
+                    </div>
+                    <h3 class="font-bold mb-1">Game Engine</h3>
+                    <p class="text-xs text-white/50">AAA mobile games</p>
+                </button>
+
+                <button onclick="switchTab('apps')" class="tab-btn p-6 rounded-2xl glass-card text-left group" data-tab="apps">
+                    <div class="w-12 h-12 rounded-xl bg-green-500/20 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <i data-lucide="smartphone" class="w-6 h-6 text-green-400"></i>
+                    </div>
+                    <h3 class="font-bold mb-1">App Forge</h3>
+                    <p class="text-xs text-white/50">Cross-platform</p>
+                </button>
+
+                <button onclick="switchTab('automation')" class="tab-btn p-6 rounded-2xl glass-card text-left group" data-tab="automation">
+                    <div class="w-12 h-12 rounded-xl bg-orange-500/20 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <i data-lucide="bot" class="w-6 h-6 text-orange-400"></i>
+                    </div>
+                    <h3 class="font-bold mb-1">Neural Auto</h3>
+                    <p class="text-xs text-white/50">Local automation</p>
+                </button>
+
+                <button onclick="switchTab('learn')" class="tab-btn p-6 rounded-2xl glass-card text-left group col-span-2 md:col-span-1" data-tab="learn">
+                    <div class="w-12 h-12 rounded-xl bg-pink-500/20 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <i data-lucide="graduation-cap" class="w-6 h-6 text-pink-400"></i>
+                    </div>
+                    <h3 class="font-bold mb-1">Omni-Mentor</h3>
+                    <p class="text-xs text-white/50">Learn by doing</p>
+                </button>
+            </div>
+
+            <!-- Tab Contents -->
+            
+            <!-- Web Architect -->
+            <div id="tab-web" class="tab-content active">
+                <div class="bento-grid">
+                    <div class="bento-item bento-large glass-card p-8">
+                        <div class="flex items-start justify-between mb-6">
+                            <div>
+                                <h3 class="text-2xl font-bold mb-2">Next.js + Supabase Scaffold</h3>
+                                <p class="text-white/60">Production-ready full-stack application</p>
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 text-xs font-mono">TypeScript</span>
+                        </div>
+                        
+                        <div class="code-block rounded-xl p-4 mb-6 overflow-x-auto">
+                            <pre><code><span class="syntax-comment">// app/page.tsx - Auto-generated by LOCOBOT</span>
+<span class="syntax-keyword">import</span> { createClient } <span class="syntax-keyword">from</span> '@supabase/supabase-js'
+<span class="syntax-keyword">import</span> { Stripe } <span class="syntax-keyword">from</span> 'stripe'
+
+<span class="syntax-comment">// Environment-secured configuration</span>
+<span class="syntax-keyword">const</span> <span class="syntax-function">supabase</span> = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+)
+
+<span class="syntax-keyword">export default async function</span> <span class="syntax-function">HomePage</span>() {
+  <span class="syntax-keyword">const</span> { data: products } = <span class="syntax-keyword">await</span> supabase
+    .from('products')
+    .select('*')
+    .limit(10)
+    
+  <span class="syntax-keyword">return</span> (
+    &lt;main className="min-h-screen bg-black"&gt;
+      &lt;HeroSection /&gt;
+      &lt;ProductGrid data={products} /&gt;
+    &lt;/main&gt;
+  )
+}</code></pre>
+                        </div>
+
+                        <div class="flex gap-3">
+                            <button onclick="generateCode('web')" class="flex-1 py-3 rounded-xl bg-white text-black font-semibold hover:scale-[1.02] transition-transform">
+                                Generate Project
+                            </button>
+                            <button onclick="previewTemplate('web')" class="px-6 py-3 rounded-xl glass-panel hover:bg-white/10 transition-colors">
+                                Preview
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bento-item glass-card p-6 flex flex-col">
+                        <h4 class="font-bold mb-4 flex items-center gap-2">
+                            <i data-lucide="layers" class="w-5 h-5 text-blue-400"></i>
+                            Tech Stack
+                        </h4>
+                        <div class="space-y-3 flex-1">
+                            <div class="flex items-center justify-between p-3 rounded-lg bg-white/5">
+                                <span class="text-sm">Next.js 14</span>
+                                <span class="text-xs text-white/40">App Router</span>
+                            </div>
+                            <div class="flex items-center justify-between p-3 rounded-lg bg-white/5">
+                                <span class="text-sm">Supabase</span>
+                                <span class="text-xs text-white/40">PostgreSQL</span>
+                            </div>
+                            <div class="flex items-center justify-between p-3 rounded-lg bg-white/5">
+                                <span class="text-sm">Stripe</span>
+                                <span class="text-xs text-white/40">Payments</span>
+                            </div>
+                            <div class="flex items-center justify-between p-3 rounded-lg bg-white/5">
+                                <span class="text-sm">Tailwind</span>
+                                <span class="text-xs text-white/40">Styling</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bento-item glass-card p-6">
+                        <h4 class="font-bold mb-4">Security Features</h4>
+                        <ul class="space-y-2 text-sm text-white/70">
+                            <li class="flex items-center gap-2">
+                                <i data-lucide="check-circle" class="w-4 h-4 text-green-400"></i>
+                                SQL Injection Protection
+                            </li>
+                            <li class="flex items-center gap-2">
+                                <i data-lucide="check-circle" class="w-4 h-4 text-green-400"></i>
+                                XSS Prevention Headers
+                            </li>
+                            <li class="flex items-center gap-2">
+                                <i data-lucide="check-circle" class="w-4 h-4 text-green-400"></i>
+                                CSRF Token Validation
+                            </li>
+                            <li class="flex items-center gap-2">
+                                <i data-lucide="check-circle" class="w-4 h-4 text-green-400"></i>
+                                Row Level Security
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="bento-item bento-wide glass-card p-6 flex items-center justify-between">
+                        <div>
+                            <h4 class="font-bold mb-1">One-Click Deployment</h4>
+                            <p class="text-sm text-white/60">Ready for Vercel, Netlify, or AWS</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="deployTo('vercel')" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 transition-colors text-sm font-medium">
+                                Vercel
+                            </button>
+                            <button onclick="deployTo('netlify')" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 transition-colors text-sm font-medium">
+                                Netlify
+                            </button>
+                            <button onclick="deployTo('aws')" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 transition-colors text-sm font-medium">
+                                AWS
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Game Engine -->
+            <div id="tab-games" class="tab-content">
+                <div class="bento-grid">
+                    <div class="bento-item bento-large glass-card p-8">
+                        <div class="flex items-start justify-between mb-6">
+                            <div>
+                                <h3 class="text-2xl font-bold mb-2">Unity AAA Scaffold</h3>
+                                <p class="text-white/60">Mobile-optimized with multiplayer framework</p>
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 text-xs font-mono">C#</span>
+                        </div>
+
+                        <div class="code-block rounded-xl p-4 mb-6 overflow-x-auto">
+                            <pre><code><span class="syntax-comment">// NetworkManager.cs - LOCOBOT Generated</span>
+<span class="syntax-keyword">using</span> UnityEngine;
+<span class="syntax-keyword">using</span> Photon.Pun;
+<span class="syntax-keyword">using</span> Unity.Netcode;
+
+<span class="syntax-keyword">public class</span> <span class="syntax-function">NetworkManager</span> : MonoBehaviourPunCallbacks
+{
+    [SerializeField] <span class="syntax-keyword">private</span> GameObject playerPrefab;
+    
+    <span class="syntax-comment">// Optimized for 60 FPS on mobile</span>
+    <span class="syntax-keyword">void</span> <span class="syntax-function">Start</span>()
+    {
+        Application.targetFrameRate = 60;
+        QualitySettings.vSyncCount = 0;
+        
+        <span class="syntax-comment">// Connect to regional servers</span>
+        PhotonNetwork.ConnectUsingSettings();
+    }
+    
+    <span class="syntax-keyword">public override void</span> <span class="syntax-function">OnConnectedToMaster</span>()
+    {
+        PhotonNetwork.JoinOrCreateRoom(
+            "lobby_001", 
+            <span class="syntax-keyword">new</span> RoomOptions { MaxPlayers = 100 },
+            TypedLobby.Default
+        );
+    }
+}</code></pre>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4 mb-6">
+                            <div class="p-4 rounded-xl bg-white/5">
+                                <div class="text-2xl font-bold text-purple-400">60 FPS</div>
+                                <div class="text-xs text-white/50">Mobile Target</div>
+                            </div>
+                            <div class="p-4 rounded-xl bg-white/5">
+                                <div class="text-2xl font-bold text-purple-400">100</div>
+                                <div class="text-xs text-white/50">Max Players</div>
+                            </div>
+                        </div>
+
+                        <button onclick="generateCode('game')" class="w-full py-3 rounded-xl bg-white text-black font-semibold hover:scale-[1.02] transition-transform">
+                            Generate Game Project
+                        </button>
+                    </div>
+
+                    <div class="bento-item glass-card p-6">
+                        <h4 class="font-bold mb-4">Physics Engine</h4>
+                        <div class="space-y-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded bg-purple-500/20 flex items-center justify-center">
+                                    <i data-lucide="box" class="w-4 h-4 text-purple-400"></i>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-medium">Unity Physics</div>
+                                    <div class="text-xs text-white/40">DOTS optimized</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded bg-purple-500/20 flex items-center justify-center">
+                                    <i data-lucide="wind" class="w-4 h-4 text-purple-400"></i>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-medium">Fluid Dynamics</div>
+                                    <div class="text-xs text-white/40">GPU accelerated</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bento-item glass-card p-6">
+                        <h4 class="font-bold mb-4">Graphics Pipeline</h4>
+                        <ul class="space-y-2 text-sm">
+                            <li class="flex justify-between">
+                                <span class="text-white/60">Renderer</span>
+                                <span class="font-mono text-xs">URP</span>
+                            </li>
+                            <li class="flex justify-between">
+                                <span class="text-white/60">Lighting</span>
+                                <span class="font-mono text-xs">Baked GI</span>
+                            </li>
+                            <li class="flex justify-between">
+                                <span class="text-white/60">Post-Process</span>
+                                <span class="font-mono text-xs">Mobile Optimized</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="bento-item bento-wide glass-card p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h4 class="font-bold">Multiplayer Framework</h4>
+                                <p class="text-sm text-white/60">Photon Fusion + Netcode for GameObjects</p>
+                            </div>
+                            <button onclick="configureMultiplayer()" class="px-6 py-2 rounded-lg bg-purple-500/20 text-purple-300 text-sm font-medium hover:bg-purple-500/30 transition-colors">
+                                Configure
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- App Forge -->
+            <div id="tab-apps" class="tab-content">
+                <div class="bento-grid">
+                    <div class="bento-item bento-large glass-card p-8">
+                        <h3 class="text-2xl font-bold mb-6">Cross-Platform Generator</h3>
+                        
+                        <div class="grid grid-cols-3 gap-4 mb-6">
+                            <button onclick="selectPlatform('ios')" class="platform-btn p-4 rounded-xl bg-white/5 border border-white/10 hover:border-green-500/50 transition-all text-center group">
+                                <i data-lucide="apple" class="w-8 h-8 mx-auto mb-2 text-white/60 group-hover:text-white"></i>
+                                <div class="text-sm font-medium">iOS</div>
+                                <div class="text-xs text-white/40">Swift Export</div>
+                            </button>
+                            <button onclick="selectPlatform('android')" class="platform-btn p-4 rounded-xl bg-white/5 border border-white/10 hover:border-green-500/50 transition-all text-center group">
+                                <i data-lucide="smartphone" class="w-8 h-8 mx-auto mb-2 text-white/60 group-hover:text-white"></i>
+                                <div class="text-sm font-medium">Android</div>
+                                <div class="text-xs text-white/40">Kotlin Export</div>
+                            </button>
+                            <button onclick="selectPlatform('steam')" class="platform-btn p-4 rounded-xl bg-white/5 border border-white/10 hover:border-green-500/50 transition-all text-center group">
+                                <i data-lucide="monitor" class="w-8 h-8 mx-auto mb-2 text-white/60 group-hover:text-white"></i>
+                                <div class="text-sm font-medium">Steam</div>
+                                <div class="text-xs text-white/40">Desktop</div>
+                            </button>
+                        </div>
+
+                        <div class="code-block rounded-xl p-4 mb-6">
+                            <pre><code><span class="syntax-comment">// Flutter Multi-Platform Entry</span>
+<span class="syntax-keyword">import</span> 'package:flutter/material.dart';
+<span class="syntax-keyword">import</span> 'package:flutter_riverpod/flutter_riverpod.dart';
+
+<span class="syntax-keyword">void</span> <span class="syntax-function">main</span>() {
+  <span class="syntax-comment">// LOCOBOT: Initialized with platform optimizations</span>
+  WidgetsFlutterBinding.ensureInitialized();
+  
+  runApp(
+    ProviderScope(
+      child: MaterialApp(
+        title: 'LOCOBOT App',
+        theme: ThemeData.dark().copyWith(
+          scaffoldBackgroundColor: Colors.black,
+        ),
+        home: <span class="syntax-keyword">const</span> MainScreen(),
+      ),
+    ),
+  );
+}</code></pre>
+                        </div>
+
+                        <button onclick="generateCode('app')" class="w-full py-3 rounded-xl bg-white text-black font-semibold hover:scale-[1.02] transition-transform">
+                            Generate Flutter Project
+                        </button>
+                    </div>
+
+                    <div class="bento-item glass-card p-6">
+                        <h4 class="font-bold mb-4">Store Compliance</h4>
+                        <div class="space-y-3">
+                            <div class="flex items-center gap-2 text-sm">
+                                <i data-lucide="check" class="w-4 h-4 text-green-400"></i>
+                                App Store Guidelines
+                            </div>
+                            <div class="flex items-center gap-2 text-sm">
+                                <i data-lucide="check" class="w-4 h-4 text-green-400"></i>
+                                Play Store Policy
+                            </div>
+                            <div class="flex items-center gap-2 text-sm">
+                                <i data-lucide="check" class="w-4 h-4 text-green-400"></i>
+                                Privacy Manifest
+                            </div>
+                            <div class="flex items-center gap-2 text-sm">
+                                <i data-lucide="check" class="w-4 h-4 text-green-400"></i>
+                                GDPR Compliance
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bento-item glass-card p-6 flex flex-col justify-center">
+                        <div class="text-center">
+                            <div class="text-4xl font-bold text-green-400 mb-2">3</div>
+                            <div class="text-sm text-white/60">Platforms Simultaneously</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Neural Automation -->
+            <div id="tab-automation" class="tab-content">
+                <div class="bento-grid">
+                    <div class="bento-item bento-large glass-card p-8">
+                        <h3 class="text-2xl font-bold mb-2">Ghost in the Machine</h3>
+                        <p class="text-white/60 mb-6">Local automation with WhatsApp/Telegram control</p>
+
+                        <div class="grid grid-cols-2 gap-4 mb-6">
+                            <div class="p-4 rounded-xl bg-orange-500/10 border border-orange-500/20">
+                                <i data-lucide="message-circle" class="w-6 h-6 text-orange-400 mb-2"></i>
+                                <div class="font-semibold">WhatsApp API</div>
+                                <div class="text-xs text-white/50">Twilio Integration</div>
+                            </div>
+                            <div class="p-4 rounded-xl bg-blue-500/10 border border-blue-500/20">
+                                <i data-lucide="send" class="w-6 h-6 text-blue-400 mb-2"></i>
+                                <div class="font-semibold">Telegram Bot</div>
+                                <div class="text-xs text-white/50">python-telegram-bot</div>
+                            </div>
+                        </div>
+
+                        <div class="code-block rounded-xl p-4 mb-6">
+                            <pre><code><span class="syntax-comment"># automation_bot.py - LOCOBOT Neural Module</span>
+<span class="syntax-keyword">import</span> os
+<span class="syntax-keyword">from</span> telegram <span class="syntax-keyword">import</span> Update
+<span class="syntax-keyword">from</span> telegram.ext <span class="syntax-keyword">import</span> Application, CommandHandler
+<span class="syntax-keyword">import</span> pyautogui  <span class="syntax-comment"># PC Control</span>
+
+<span class="syntax-keyword">async def</span> <span class="syntax-function">screenshot</span>(update: Update, context):
+    <span class="syntax-comment">"""Secure remote screenshot"""</span>
+    <span class="syntax-keyword">if</span> update.effective_user.id != AUTHORIZED_ID:
+        <span class="syntax-keyword">return</span>
+    
+    img = pyautogui.screenshot()
+    img.save('/tmp/screen.png')
+    <span class="syntax-keyword">await</span> update.message.reply_photo(
+        photo=open('/tmp/screen.png', 'rb')
+    )
+
+<span class="syntax-comment"># Deploy locally, control remotely</span>
+app = Application.builder().token(os.getenv('BOT_TOKEN')).build()
+app.add_handler(CommandHandler('screen', screenshot))</code></pre>
+                        </div>
+
+                        <div class="flex gap-3">
+                            <button onclick="generateCode('automation')" class="flex-1 py-3 rounded-xl bg-white text-black font-semibold hover:scale-[1.02] transition-transform">
+                                Generate Script
+                            </button>
+                            <button onclick="showSecurityModal()" class="px-6 py-3 rounded-xl glass-panel hover:bg-white/10 transition-colors">
+                                Security Config
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bento-item glass-card p-6">
+                        <h4 class="font-bold mb-4">Automation Modules</h4>
+                        <div class="space-y-2">
+                            <label class="flex items-center gap-3 p-3 rounded-lg bg-white/5 cursor-pointer hover:bg-white/10 transition-colors">
+                                <input type="checkbox" checked class="w-4 h-4 rounded border-white/20 bg-transparent">
+                                <span class="text-sm">File Organization</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-lg bg-white/5 cursor-pointer hover:bg-white/10 transition-colors">
+                                <input type="checkbox" checked class="w-4 h-4 rounded border-white/20 bg-transparent">
+                                <span class="text-sm">Smart Scheduling</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-lg bg-white/5 cursor-pointer hover:bg-white/10 transition-colors">
+                                <input type="checkbox" class="w-4 h-4 rounded border-white/20 bg-transparent">
+                                <span class="text-sm">PC Remote Control</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-lg bg-white/5 cursor-pointer hover:bg-white/10 transition-colors">
+                                <input type="checkbox" class="w-4 h-4 rounded border-white/20 bg-transparent">
+                                <span class="text-sm">Mobile Automation</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="bento-item glass-card p-6">
+                        <h4 class="font-bold mb-4 text-orange-400">Security Warning</h4>
+                        <p class="text-sm text-white/70 mb-4">
+                            Local automation requires strict authorization. All commands are logged and encrypted.
+                        </p>
+                        <div class="flex items-center gap-2 text-xs text-white/50">
+                            <i data-lucide="lock" class="w-4 h-4"></i>
+                            End-to-end encrypted
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Omni-Mentor -->
+            <div id="tab-learn" class="tab-content">
+                <div class="bento-grid">
+                    <div class="bento-item bento-large glass-card p-8">
+                        <h3 class="text-2xl font-bold mb-6">Interactive Learning Path</h3>
+                        
+                        <div class="space-y-4 mb-6">
+                            <div class="flex items-center gap-4 p-4 rounded-xl bg-white/5 border border-white/10 relative overflow-hidden">
+                                <div class="absolute left-0 top-0 bottom-0 w-1 bg-pink-500"></div>
+                                <div class="w-10 h-10 rounded-full bg-pink-500/20 flex items-center justify-center font-bold text-pink-400">1</div>
+                                <div class="flex-1">
+                                    <div class="font-semibold">Foundation</div>
+                                    <div class="text-sm text-white/60">Understanding the architecture</div>
+                                </div>
+                                <button onclick="startLesson(1)" class="px-4 py-2 rounded-lg bg-pink-500/20 text-pink-300 text-sm hover:bg-pink-500/30 transition-colors">
+                                    Start
+                                </button>
+                            </div>
+
+                            <div class="flex items-center gap-4 p-4 rounded-xl bg-white/5 border border-white/10 opacity-50">
+                                <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center font-bold">2</div>
+                                <div class="flex-1">
+                                    <div class="font-semibold">Implementation</div>
+                                    <div class="text-sm text-white/60">Hands-on coding exercise</div>
+                                </div>
+                                <i data-lucide="lock" class="w-5 h-5 text-white/30"></i>
+                            </div>
+
+                            <div class="flex items-center gap-4 p-4 rounded-xl bg-white/5 border border-white/10 opacity-50">
+                                <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center font-bold">3</div>
+                                <div class="flex-1">
+                                    <div class="font-semibold">Deployment</div>
+                                    <div class="text-sm text-white/60">Production best practices</div>
+                                </div>
+                                <i data-lucide="lock" class="w-5 h-5 text-white/30"></i>
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-pink-500/10 border border-pink-500/20">
+                            <div class="flex items-start gap-3">
+                                <i data-lucide="lightbulb" class="w-5 h-5 text-pink-400 mt-0.5"></i>
+                                <div>
+                                    <div class="font-semibold text-sm mb-1">Learning Tip</div>
+                                    <div class="text-sm text-white/70">LOCOBOT explains every line of generated code. Click "Explain This" on any code block to see the reasoning.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bento-item glass-card p-6">
+                        <h4 class="font-bold mb-4">Your Progress</h4>
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between text-sm mb-2">
+                                    <span class="text-white/60">Web Architecture</span>
+                                    <span class="font-mono">0%</span>
+                                </div>
+                                <div class="h-2 rounded-full bg-white/10 overflow-hidden">
+                                    <div class="h-full w-0 bg-pink-500 rounded-full"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-sm mb-2">
+                                    <span class="text-white/60">Game Development</span>
+                                    <span class="font-mono">0%</span>
+                                </div>
+                                <div class="h-2 rounded-full bg-white/10 overflow-hidden">
+                                    <div class="h-full w-0 bg-purple-500 rounded-full"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-sm mb-2">
+                                    <span class="text-white/60">Automation</span>
+                                    <span class="font-mono">0%</span>
+                                </div>
+                                <div class="h-2 rounded-full bg-white/10 overflow-hidden">
+                                    <div class="h-full w-0 bg-orange-500 rounded-full"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bento-item glass-card p-6 flex flex-col justify-center items-center text-center">
+                        <div class="w-16 h-16 rounded-full bg-pink-500/20 flex items-center justify-center mb-4">
+                            <i data-lucide="trophy" class="w-8 h-8 text-pink-400"></i>
+                        </div>
+                        <div class="text-3xl font-bold mb-1">0</div>
+                        <div class="text-sm text-white/60">Certificates Earned</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Deploy Modal -->
+    <div id="deploy-modal" class="fixed inset-0 z-[100] hidden">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="toggleDeploy()"></div>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-lg p-8 rounded-3xl glass-panel border border-white/20 shadow-2xl transform scale-95 opacity-0 transition-all duration-300" id="deploy-modal-content">
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center mx-auto mb-4">
+                    <i data-lucide="rocket" class="w-8 h-8 text-white"></i>
+                </div>
+                <h3 class="text-2xl font-bold mb-2">Direct Deploy</h3>
+                <p class="text-white/60">Choose your deployment target</p>
+            </div>
+
+            <div class="space-y-3 mb-8">
+                <button onclick="initiateDeploy('vercel')" class="w-full p-4 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-white/20 transition-all flex items-center gap-4 group">
+                    <div class="w-10 h-10 rounded-lg bg-black flex items-center justify-center">
+                        <span class="font-bold text-sm">▲</span>
+                    </div>
+                    <div class="flex-1 text-left">
+                        <div class="font-semibold">Vercel</div>
+                        <div class="text-xs text-white/50">Edge Network • Serverless</div>
+                    </div>
+                    <i data-lucide="arrow-right" class="w-5 h-5 text-white/30 group-hover:text-white transition-colors"></i>
+                </button>
+
+                <button onclick="initiateDeploy('netlify')" class="w-full p-4 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-white/20 transition-all flex items-center gap-4 group">
+                    <div class="w-10 h-10 rounded-lg bg-[#00C7B7] flex items-center justify-center">
+                        <span class="font-bold text-sm text-black">N</span>
+                    </div>
+                    <div class="flex-1 text-left">
+                        <div class="font-semibold">Netlify</div>
+                        <div class="text-xs text-white/50">CI/CD • Branch Previews</div>
+                    </div>
+                    <i data-lucide="arrow-right" class="w-5 h-5 text-white/30 group-hover:text-white transition-colors"></i>
+                </button>
+
+                <button onclick="initiateDeploy('aws')" class="w-full p-4 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-white/20 transition-all flex items-center gap-4 group">
+                    <div class="w-10 h-10 rounded-lg bg-[#FF9900] flex items-center justify-center">
+                        <span class="font-bold text-sm text-black">AWS</span>
+                    </div>
+                    <div class="flex-1 text-left">
+                        <div class="font-semibold">AWS Amplify</div>
+                        <div class="text-xs text-white/50">Fullstack • Scalable</div>
+                    </div>
+                    <i data-lucide="arrow-right" class="w-5 h-5 text-white/30 group-hover:text-white transition-colors"></i>
+                </button>
+            </div>
+
+            <button onclick="toggleDeploy()" class="w-full py-3 rounded-xl glass-panel hover:bg-white/10 transition-colors text-sm font-medium">
+                Cancel
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-8 right-8 px-6 py-4 rounded-2xl glass-panel border border-white/20 transform translate-y-20 opacity-0 transition-all duration-300 flex items-center gap-3 z-50">
+        <i data-lucide="check-circle" class="w-5 h-5 text-green-400"></i>
+        <span id="toast-message" class="text-sm font-medium">Operation successful</span>
+    </div>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Neural Network Background Animation
+        const canvas = document.getElementById('neural-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let particles = [];
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.size = Math.random() * 2;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                if (this.x < 0 || this.x > width) this.vx *= -1;
+                if (this.y < 0 || this.y > height) this.vy *= -1;
+            }
+
+            draw() {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            for (let i = 0; i < 50; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            
+            particles.forEach((p, i) => {
+                p.update();
+                p.draw();
+
+                // Connect nearby particles
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[j].x - p.x;
+                    const dy = particles[j].y - p.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < 150) {
+                        ctx.strokeStyle = `rgba(255, 255, 255, ${0.1 * (1 - distance / 150)})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            });
+
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+        initParticles();
+        animate();
+
+        // Tab Switching
+        function switchTab(tabName) {
+            // Update buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                if (btn.dataset.tab === tabName) {
+                    btn.classList.add('active', 'border-white/20', 'bg-white/10');
+                    btn.classList.remove('border-transparent');
+                } else {
+                    btn.classList.remove('active', 'border-white/20', 'bg-white/10');
+                    btn.classList.add('border-transparent');
+                }
+            });
+
+            // Update nav tabs
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                const indicator = btn.querySelector('span');
+                if (btn.dataset.tab === tabName) {
+                    indicator.classList.remove('w-0');
+                    indicator.classList.add('w-full');
+                    btn.classList.remove('text-white/60');
+                    btn.classList.add('text-white');
+                } else {
+                    indicator.classList.add('w-0');
+                    indicator.classList.remove('w-full');
+                    btn.classList.add('text-white/60');
+                    btn.classList.remove('text-white');
+                }
+            });
+
+            // Update content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+        }
+
+        // AI Preference
+        let currentAI = 'kimi';
+        function setAIPreference(ai) {
+            currentAI = ai;
+            document.getElementById('btn-kimi').classList.toggle('bg-white/10', ai === 'kimi');
+            document.getElementById('btn-kimi').classList.toggle('border-white/20', ai === 'kimi');
+            document.getElementById('btn-claude').classList.toggle('bg-white/10', ai === 'claude');
+            document.getElementById('btn-claude').classList.toggle('border-white/20', ai === 'claude');
+            showToast(`Switched to ${ai === 'kimi' ? 'Kimi AI' : 'Claude AI'}`);
+        }
+
+        // Deploy Modal
+        function toggleDeploy() {
+            const modal = document.getElementById('deploy-modal');
+            const content = document.getElementById('deploy-modal-content');
+            
+            if (modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    content.classList.remove('scale-95', 'opacity-0');
+                    content.classList.add('scale-100', 'opacity-100');
+                }, 10);
+            } else {
+                content.classList.remove('scale-100', 'opacity-100');
+                content.classList.add('scale-95', 'opacity-0');
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                }, 300);
+            }
+        }
+
+        function initiateDeploy(platform) {
+            toggleDeploy();
+            showToast(`Initializing deployment to ${platform}...`);
+            
+            // Simulate deployment process
+            setTimeout(() => {
+                showToast(`✓ Successfully deployed to ${platform}!`);
+            }, 2000);
+        }
+
+        function deployTo(platform) {
+            initiateDeploy(platform);
+        }
+
+        // Code Generation
+        function generateCode(type) {
+            showToast(`Generating ${type} project with ${currentAI}...`);
+            
+            setTimeout(() => {
+                showToast('✓ Project generated! Check downloads.');
+            }, 1500);
+        }
+
+        // Utilities
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = message;
+            
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        function scrollToCommand() {
+            document.getElementById('command-center').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showDemo() {
+            showToast('Demo video loading...');
+        }
+
+        function previewTemplate(type) {
+            showToast(`Opening ${type} preview...`);
+        }
+
+        function configureMultiplayer() {
+            showToast('Multiplayer configuration opened');
+        }
+
+        function selectPlatform(platform) {
+            document.querySelectorAll('.platform-btn').forEach(btn => {
+                btn.classList.remove('border-green-500', 'bg-green-500/10');
+            });
+            event.currentTarget.classList.add('border-green-500', 'bg-green-500/10');
+            showToast(`${platform.toUpperCase()} platform selected`);
+        }
+
+        function showSecurityModal() {
+            showToast('Security configuration panel opened');
+        }
+
+        function startLesson(id) {
+            showToast(`Starting lesson ${id}...`);
+            // Unlock next lesson simulation
+            setTimeout(() => {
+                showToast('✓ Lesson completed! Next unlocked.');
+            }, 2000);
+        }
+
+        // Initialize
+        switchTab('web');
+    </script>
+</body>
+</html>
